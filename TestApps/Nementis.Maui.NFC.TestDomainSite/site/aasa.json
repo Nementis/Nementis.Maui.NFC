@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["H284LP5UHA.org.nementis.nfc.referenceapp"],
+        "components": [ { "/": "/nfc/*", "comment": "NFC launch-entry test tags" } ]
+      }
+    ]
+  }
+}

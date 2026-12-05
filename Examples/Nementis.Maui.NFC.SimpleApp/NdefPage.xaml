@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.NdefPage"
+                   Title="Portable NDEF">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Cached NDEF records" Style="{StaticResource SectionHeading}" />
+            <Label x:Name="RecordsLabel" Text="No records to display." />
+            <Label Text="Current tag: portable NDEF" Style="{StaticResource SectionHeading}" />
+            <Label Text="Keep the tag in range. Status may be cached even while connected. Live reads never fall back to discovery data. Writes replace the entire message; use a disposable tag." />
+            <Button x:Name="NdefStatusButton" Text="Query NDEF status" Clicked="OnNdefStatusClicked" IsEnabled="False" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="CompletionEventsCheckBox" />
+                <Label Text="Display live-read completion via observer (one submission)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Button x:Name="NdefReadButton" Text="Read live NDEF" Clicked="OnNdefReadClicked" IsEnabled="False" />
+            <Editor x:Name="WriteTextEditor" Text="Hello NFC" Placeholder="Text to write (replaces every record)" AutoSize="TextChanges" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox x:Name="VerifyWriteCheckBox" IsChecked="True" />
+                <Label Text="Verify by reading back (no retry)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Button x:Name="NdefWriteButton" Text="Write text..." Clicked="OnNdefWriteClicked" IsEnabled="False" />
+            <Label Text="Cross-platform launch tag (https link first, optional Android AAR last)" Style="{StaticResource SectionHeading}" />
+            <Entry x:Name="LaunchLinkEntry" Text="https://example.com/open" Placeholder="https universal link" Keyboard="Url" />
+            <Entry x:Name="LaunchPackageEntry" Placeholder="Android package (optional, e.g. com.example.app)" />
+            <Button x:Name="LaunchTagWriteButton" Text="Write launch tag..." Clicked="OnLaunchTagWriteClicked" IsEnabled="False" />
+            <Button x:Name="NdefCancelButton" Text="Cancel NDEF operation" Clicked="OnNdefCancelClicked" IsEnabled="False" />
+            <Label x:Name="NdefResultLabel" Text="Discover an NDEF tag to enable operations." />
+            <Label x:Name="LiveStatusLabel" />
+            <Label x:Name="LiveRecordsLabel" />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

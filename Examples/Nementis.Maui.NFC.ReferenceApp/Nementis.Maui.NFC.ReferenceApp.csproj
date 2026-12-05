@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Nementis.Maui.NFC.ReferenceApp</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <IsPackable>false</IsPackable>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <!-- An async void method or lambda breaks the build; run handler work through SampleEvents.Run. -->
+    <WarningsAsErrors>$(WarningsAsErrors);VSTHRD100;VSTHRD101</WarningsAsErrors>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+    <ApplicationTitle>NFC Reference</ApplicationTitle>
+    <ApplicationId>org.nementis.nfc.referenceapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
+    <ProvisioningType>automatic</ProvisioningType>
+    <CodesignKey>Apple Development: Created via API (DXAW9Q4K6S)</CodesignKey>
+    <CodesignProvision>VS: org.nementis.nfc.referenceapp Development</CodesignProvision>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\CompletionObserver.cs" Link="Services\CompletionObserver.cs" />
+    <Compile Include="..\Shared\SampleEvents.cs" Link="Services\SampleEvents.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\NfcDisplay.cs" Link="Presentation\NfcDisplay.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\ProtocolDisplay.cs" Link="Presentation\ProtocolDisplay.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\SampleWorkflow.cs" Link="Services\SampleWorkflow.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\AndroidRawDisplay.cs" Link="Presentation\AndroidRawDisplay.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\AndroidManagementDisplay.cs" Link="Presentation\AndroidManagementDisplay.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#12354A" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#12354A" BaseSize="128,128" />
+    <BundleResource Include="Platforms\iOS\PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
+    <ProjectReference Include="..\..\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.AndroidRawPage"
+                   Title="Android raw/native">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Exact Android raw transport" Style="{StaticResource SectionHeading}" />
+            <Label Text="Advanced, Android-only. Match the exact technology shown above; nothing chooses the first technology. Barcode and unknown technologies remain metadata-only." />
+            <Picker x:Name="RawTechnologyPicker" Title="Select exact raw technology" />
+            <Entry x:Name="RawDeadlineEntry" Placeholder="Optional software deadline (milliseconds)" Keyboard="Numeric" />
+            <Entry x:Name="RawNativeTimeoutEntry" Placeholder="Optional native timeout (milliseconds; not NFC-B/V)" Keyboard="Numeric" />
+            <Button x:Name="RawMetadataButton" Text="Query raw technology metadata" Clicked="OnRawMetadataClicked" IsEnabled="False" />
+            <Label x:Name="RawMetadataLabel" />
+            <Label Text="ISO-DEP accepts payloads such as application-built APDUs, not raw NFC-A/B frames. Extended APDU support is a device capability, not tag support. For other transports follow that native technology's framing rules; Android manages CRC." />
+            <Entry x:Name="RawCommandEntry" Placeholder="Your tag-specific native command in hexadecimal (no default)" />
+            <Button x:Name="RawSendButton" Text="Send raw frame..." Clicked="OnRawSendClicked" IsEnabled="False" />
+            <Label Text="Exclusive native escape hatch" Style="{StaticResource SectionHeading}" />
+            <Label Text="The native probe borrows the selected binding only inside a synchronous callback under the same connection gate. Never retain, asynchronously use or externally close that object. Advanced access is not safe by construction. The probe does not configure the optional native timeout." />
+            <Button x:Name="NativeProbeButton" Text="Probe exclusive native lease" Clicked="OnNativeProbeClicked" IsEnabled="False" />
+            <Button x:Name="RawCancelButton" Text="Cancel raw/native operation" Clicked="OnRawCancelClicked" IsEnabled="False" />
+            <Label x:Name="RawResultLabel" Text="Select an exact technology. Each action owns and releases its lease; no automatic commands, replay or application-level fragmentation." />
+            <Label x:Name="RawResponseLabel" />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

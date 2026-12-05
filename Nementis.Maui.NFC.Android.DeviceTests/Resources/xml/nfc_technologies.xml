@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- One list requires both technologies; the second list is an alternative. -->
+  <tech-list>
+    <tech>android.nfc.tech.NfcA</tech>
+    <tech>android.nfc.tech.IsoDep</tech>
+  </tech-list>
+  <tech-list>
+    <tech>android.nfc.tech.NfcV</tech>
+  </tech-list>
+</resources>

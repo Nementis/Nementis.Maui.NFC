@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "route": "/.well-known/apple-app-site-association", "rewrite": "/aasa.json" },
+    { "route": "/apple-app-site-association", "rewrite": "/aasa.json" },
+    { "route": "/.well-known/assetlinks.json", "headers": { "Content-Type": "application/json" } },
+    { "route": "/nfc/*", "rewrite": "/nfc/index.html" }
+  ],
+  "mimeTypes": { ".json": "application/json" },
+  "globalHeaders": { "X-Content-Type-Options": "nosniff" }
+}

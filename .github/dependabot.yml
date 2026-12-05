@@ -1,0 +1,24 @@
+# Keeps SHA-pinned actions and NuGet dependencies current through reviewed PRs.
+# Dependabot only opens pull requests; it never publishes packages.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # MAUI packages must match the workload set pinned in global.json.
+      - dependency-name: "Microsoft.Maui.*"
+      # The samples consume this repository's own package; its version follows the release process.
+      - dependency-name: "Nementis.Maui.NFC"

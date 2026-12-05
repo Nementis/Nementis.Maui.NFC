@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Nementis.Maui.NFC.SimpleApp.MainPage"
+             SafeAreaEdges="Container"
+             Title="NFC Simple App">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Label Text="NFC Simple App" FontSize="28" FontAttributes="Bold"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="Choose one focused example. Each page starts its own scan only when requested, and releases NFC resources when you go back." />
+            <Label Text="Shared capability diagnostics" Style="{StaticResource SectionHeading}" />
+            <Label Text="This initial report does not scan. Native implementation is separate from availability. RequiresValidation is not proof of signed iOS authorization; limits remain tag/command-specific." />
+            <Label x:Name="InitializationCapabilitiesLabel" FontSize="14" />
+            <Label Text="Package and release validation" Style="{StaticResource SectionHeading}" />
+            <Label x:Name="ReleaseBuildLabel" FontSize="14" />
+            <Label x:Name="ReleaseGatesLabel" FontSize="14" />
+            <Label Text="Portable NDEF" Style="{StaticResource SectionHeading}" />
+            <Label Text="Shared contracts: capabilities, discovery snapshots, live reads, and explicitly confirmed writes with optional verification. On iOS use the system-sheet workflow below to prepare input before presentation." />
+            <Button Text="Open NDEF example" Clicked="OnNdefPageClicked" />
+            <Label Text="Portable protocol views" Style="{StaticResource SectionHeading}" />
+            <Label Text="Structured APDUs with retained connections, addressed ISO 15693 commands, FeliCa without encryption and Ultralight pages. Query exact command limits and preserve tag statuses. Android implemented; non-APDU command sets are experimental." />
+            <Button Text="Open portable protocol example" Clicked="OnProtocolPageClicked" />
+            <Label Text="iOS Core NFC baseline" Style="{StaticResource SectionHeading}" />
+            <Label Text="User-initiated NDEF or tag sessions. Prepare a live read, status query, confirmed write/verification or configured-AID APDU before opening the native sheet. Dismissal and deadlines end the whole native session." />
+            <Button x:Name="IosPageButton" Text="Open iOS Core NFC example" Clicked="OnIosPageClicked" />
+            <Label Text="Android raw technologies" Style="{StaticResource SectionHeading}" />
+            <Label Text="Advanced Android-only APIs: exact technology metadata, native timeouts, uninterpreted frames and exclusive synchronous native borrowing. Use commands you understand on disposable tags." />
+            <Button x:Name="RawPageButton" Text="Open Android raw/native example" Clicked="OnRawPageClicked" />
+            <Label Text="Android typed MIFARE" Style="{StaticResource SectionHeading}" />
+            <Label Text="Optional Classic authentication, native sector/block mappings, retained value/transfer workflows, Ultralight pages and metadata-only barcode discovery. Supply your own credentials and use disposable tags." />
+            <Button x:Name="MifarePageButton" Text="Open Android typed MIFARE example" Clicked="OnMifarePageClicked" />
+            <Label Text="Android destructive operations / management" Style="{StaticResource SectionHeading}" />
+            <Label Text="Explicitly confirmed NDEF read-only conversion, formatting with an initial message, format-and-lock, native ignore/removal, settings and guarded adapter metadata. Use disposable tags only." />
+            <Button x:Name="ManagementPageButton" Text="Open Android NFC management example" Clicked="OnManagementPageClicked" />
+            <Label Text="The menu never scans. Tag handles are not passed between pages; discover a tag again in each example." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

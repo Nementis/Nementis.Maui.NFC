@@ -1,0 +1,85 @@
+name: SonarQube
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonarqube-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Build and analyze
+    # Pull requests from forks receive no OIDC token, so they cannot authenticate to SonarQube Cloud.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: SonarQube uses blame information to detect new code.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select CI SDK and workload pins
+        run: Copy-Item -LiteralPath .\engineering\global.ci.json -Destination .\global.json -Force
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - name: Install public workloads
+        run: |
+          dotnet workload install maui-android maui-ios --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) { throw 'Workload installation failed.' }
+      - name: Restore pinned local tools (SonarScanner, ReportGenerator)
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE) { throw 'Tool restore failed.' }
+      - name: Authenticate to SonarQube Cloud with OIDC
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
+        with:
+          project-key: Nementis_Nementis.Maui.NFC
+      - name: Build, test and analyze
+        env:
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
+        run: |
+          $results = Join-Path $PWD 'artifacts\sonar'
+          # engineering/ holds build, validation and release tooling (PowerShell scripts and the package consumer), not
+          # shipped code; the package consumer is also excluded from coverage collection by coverage.runsettings.
+          dotnet dotnet-sonarscanner begin /k:"Nementis_Nementis.Maui.NFC" /o:"nementis" /d:sonar.token="$env:SONAR_TOKEN" `
+            /d:sonar.coverageReportPaths="$results\coverage\SonarQube.xml" `
+            /d:sonar.coverage.exclusions="engineering/**" `
+            /d:sonar.cs.vstest.reportsPaths="$results\tests\*.trx"
+          if ($LASTEXITCODE) { throw 'SonarScanner begin failed.' }
+
+          # Library for net10.0, net10.0-android and net10.0-ios (the iOS build needs no Mac for analysis).
+          dotnet build .\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj -c Release -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE) { throw 'Library build failed.' }
+
+          dotnet test .\Nementis.Maui.NFC.UnitTests\Nementis.Maui.NFC.UnitTests.csproj -c Release -p:TargetFrameworks=net10.0 `
+            -p:GeneratePackageOnBuild=false --collect "XPlat Code Coverage" `
+            --settings .\Nementis.Maui.NFC.UnitTests\coverage.runsettings --results-directory "$results\tests" --logger trx
+          if ($LASTEXITCODE) { throw 'Unit tests failed.' }
+
+          # SonarQube does not read Cobertura for C#: convert it to the generic coverage format.
+          dotnet reportgenerator "-reports:$results\tests\**\coverage.cobertura.xml" "-targetdir:$results\coverage" -reporttypes:SonarQube
+          if ($LASTEXITCODE) { throw 'Coverage conversion failed.' }
+
+          dotnet dotnet-sonarscanner end /d:sonar.token="$env:SONAR_TOKEN"
+          if ($LASTEXITCODE) { throw 'SonarScanner end failed.' }

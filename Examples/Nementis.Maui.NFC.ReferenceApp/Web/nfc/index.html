@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open this tag in the app</title>
+  <!--
+    Fallback for https://mauitest.nementis.eu/nfc/*.
+    Served when the universal link cannot open the app: the app is not installed.
+    Replace the placeholders before deployment:
+      APP_STORE_ID     numeric App Store ID of the iOS app
+      ANDROID_PACKAGE  Android application ID (package name)
+    The Smart App Banner offers the App Store install in Safari on iOS and is ignored elsewhere.
+    The page does not depend on App Clips.
+  -->
+  <meta name="apple-itunes-app" content="app-id=APP_STORE_ID">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; line-height: 1.5; }
+    main { max-width: 36rem; margin: 0 auto; }
+    .store { display: inline-block; margin: 0.5rem 0.5rem 0.5rem 0; padding: 0.6rem 1rem; border-radius: 6px; background: #1f5fbf; color: #fff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Open this tag in the app</h1>
+    <p>This NFC tag opens in the Nementis reference app. Install the app, then tap the tag again.</p>
+    <p>
+      <a class="store" href="https://apps.apple.com/app/idAPP_STORE_ID">Get it on the App Store (iPhone)</a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=ANDROID_PACKAGE">Get it on Google Play (Android)</a>
+    </p>
+  </main>
+</body>
+</html>

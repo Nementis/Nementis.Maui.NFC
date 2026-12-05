@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Nementis.Maui.NFC.SimpleApp.NfcScanPage"
+             SafeAreaEdges="Container">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Label Text="Capabilities" Style="{StaticResource SectionHeading}" />
+            <Label x:Name="CapabilitiesLabel" />
+            <Label x:Name="AvailabilityLabel" />
+            <Button x:Name="ScanButton" Text="Start scanning" Clicked="OnScanClicked" IsEnabled="False" />
+            <Label x:Name="StatusLabel" Text="Not scanning." />
+            <Label x:Name="ErrorLabel" TextColor="{AppThemeBinding Light=#B00020, Dark=#FFB4AB}" />
+            <Label x:Name="SessionLabel" FontSize="14" />
+            <Label Text="Last discovered tag" Style="{StaticResource SectionHeading}" />
+            <Label x:Name="TagLabel" Text="No tag discovered yet." />
+            <Label Text="Current tag operation capabilities" Style="{StaticResource SectionHeading}" />
+            <Label x:Name="TagCapabilitiesLabel" FontSize="14" />
+            <Label Text="This immutable discovery snapshot is not a live connection. It stays visible after Stop. Going back cancels work and releases this page's session; start a new scan on the next page."
+                   FontSize="14" />
+            <ContentView x:Name="WorkflowHost" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

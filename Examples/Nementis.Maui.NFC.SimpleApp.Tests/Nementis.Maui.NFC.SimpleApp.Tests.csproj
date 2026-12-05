@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFrameworks">
+  <PropertyGroup>
+    <TargetFrameworks />
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\ReleaseReadinessDisplay.cs" Link="ReleaseReadinessDisplay.cs" />
+    <Compile Include="..\Shared\CompletionObserver.cs" Link="CompletionObserver.cs" />
+    <Compile Include="..\Shared\SampleEvents.cs" Link="SampleEvents.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\IosSessionRequest.cs" Link="IosSessionRequest.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\ProtocolDisplay.cs" Link="ProtocolDisplay.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\AndroidManagementDisplay.cs" Link="AndroidManagementDisplay.cs" />
+    <Compile Include="..\..\Nementis.Maui.NFC\Platforms\Android\Contracts\IAndroidNfcAdapterManagement.cs" Link="IAndroidNfcAdapterManagement.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\SampleWorkflow.cs" Link="SampleWorkflow.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\MifareSampleInput.cs" Link="MifareSampleInput.cs" />
+    <Compile Include="..\..\Nementis.Maui.NFC\Platforms\Android\Contracts\IAndroidMifareConnection.cs" Link="IAndroidMifareConnection.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\AndroidRawDisplay.cs" Link="AndroidRawDisplay.cs" />
+    <Compile Include="..\..\Nementis.Maui.NFC\Platforms\Android\Contracts\IAndroidNfcRawConnection.cs" Link="IAndroidNfcRawConnection.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\NfcDisplay.cs" Link="NfcDisplay.cs" />
+    <ProjectReference Include="..\..\Nementis.Maui.NFC.Contracts\Nementis.Maui.NFC.Contracts.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

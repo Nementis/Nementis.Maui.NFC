@@ -1,0 +1,27 @@
+name: Publish documentation
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    name: Dispatch release to documentation site
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the documentation build and production deploy
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_REPOSITORY_DISPATCH_TOKEN }}
+          LIBRARY_RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Configure the DOCS_REPOSITORY_DISPATCH_TOKEN Actions secret."
+            exit 1
+          fi
+          gh api --method POST repos/Nementis/Nementis.Maui.NFC.Dev/dispatches \
+            --field event_type=library-release \
+            --field "client_payload[release_tag]=$LIBRARY_RELEASE_TAG"

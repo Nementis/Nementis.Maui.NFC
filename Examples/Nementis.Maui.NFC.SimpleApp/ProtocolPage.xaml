@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.ProtocolPage"
+                   Title="Portable protocols">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Portable command views" Style="{StaticResource SectionHeading}" />
+            <Label Text="Shared contracts, Android implementation. On iOS, use the iOS Core NFC example. ISO 15693, FeliCa and Ultralight command sets are experimental pending physical-device evidence. Nothing transmits on discovery; only actual tag views enable commands. Use disposable tags and a known memory map." />
+            <Button x:Name="LimitsButton" Text="Query supported commands / native limits" Clicked="OnLimitsClicked" IsEnabled="False" />
+            <Label x:Name="LimitsLabel" />
+            <Label Text="ISO 7816 APDU" Style="{StaticResource SectionHeading}" />
+            <Label Text="Supply semantic fields, not an encoded raw frame. The example retains one lease for the optional second APDU. Every response shows SW1/SW2; no GET RESPONSE, corrected-Le replay or automatic chaining." />
+            <Entry x:Name="ApduHeaderEntry" Placeholder="CLA INS P1 P2 (four hex bytes)" />
+            <Editor x:Name="ApduDataEntry" Placeholder="Optional APDU data in hex (no Lc)" AutoSize="TextChanges" />
+            <Entry x:Name="ApduLeEntry" Placeholder="Optional decimal Le, 1-65536" Keyboard="Numeric" />
+            <Entry x:Name="NextHeaderEntry" Placeholder="Optional second four-byte APDU header (no data or Le)" />
+            <Button x:Name="ApduButton" Text="Send explicit APDU sequence..." Clicked="OnApduClicked" IsEnabled="False" />
+            <Label Text="ISO 15693 (addressed, legacy blocks)" Style="{StaticResource SectionHeading}" />
+            <Label Text="High data rate, one subcarrier. No option/EOF writes, broadcast, inventory or extended blocks. Block size and custom command behavior depend on the tag." />
+            <Entry x:Name="VicinityBlockEntry" Placeholder="Block address, decimal 0-255" Keyboard="Numeric" />
+            <Editor x:Name="VicinityDataEntry" Placeholder="Block write data or custom parameters in hex" AutoSize="TextChanges" />
+            <Button x:Name="VicinityReadButton" Text="Read single block" Clicked="OnVicinityReadClicked" IsEnabled="False" />
+            <Button x:Name="VicinityWriteButton" Text="Write single block..." Clicked="OnVicinityWriteClicked" IsEnabled="False" />
+            <Entry x:Name="CustomCodeEntry" Placeholder="Custom command code, one hex byte A0-DF" />
+            <Entry x:Name="ManufacturerEntry" Placeholder="Assigned manufacturer code, one nonzero hex byte" />
+            <Button x:Name="CustomButton" Text="Send manufacturer custom command..." Clicked="OnCustomClicked" IsEnabled="False" />
+            <Label Text="FeliCa without encryption" Style="{StaticResource SectionHeading}" />
+            <Label Text="This UI demonstrates one access-mode-zero block and one semantic service code; the API also accepts ordered multi-service/block lists. No authenticated/encrypted service fallback." />
+            <Entry x:Name="ServiceEntry" Placeholder="Semantic service code, four hex digits (e.g. 090F, not 0F09)" />
+            <Entry x:Name="FelicaBlockEntry" Placeholder="Block number, decimal 0-65535" Keyboard="Numeric" />
+            <Editor x:Name="FelicaDataEntry" Placeholder="Write data: exactly sixteen hex bytes" AutoSize="TextChanges" />
+            <Button x:Name="FelicaReadButton" Text="Read FeliCa block" Clicked="OnFelicaReadClicked" IsEnabled="False" />
+            <Button x:Name="FelicaWriteButton" Text="Write FeliCa block..." Clicked="OnFelicaWriteClicked" IsEnabled="False" />
+            <Label Text="MIFARE Ultralight page baseline" Style="{StaticResource SectionHeading}" />
+            <Label Text="Four-page native read, one four-byte page write. No Classic emulation or automatic authentication. Lock/configuration addresses can permanently alter a tag." />
+            <Entry x:Name="PageEntry" Placeholder="Page address, decimal 0-255" Keyboard="Numeric" />
+            <Editor x:Name="PageDataEntry" Placeholder="Write data: exactly four hex bytes" AutoSize="TextChanges" />
+            <Button x:Name="PageReadButton" Text="Read four pages" Clicked="OnPageReadClicked" IsEnabled="False" />
+            <Button x:Name="PageWriteButton" Text="Write one page..." Clicked="OnPageWriteClicked" IsEnabled="False" />
+            <Button x:Name="CancelButton" Text="Cancel protocol operation" Clicked="OnCancelClicked" IsEnabled="False" />
+            <Label x:Name="ResultLabel" Text="Discover a tag, inspect its command support, then choose an explicit operation." />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

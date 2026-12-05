@@ -1,0 +1,66 @@
+<Project>
+  <!--
+    Generates or validates the host configuration of NFC launch entries.
+
+      <NfcLaunchUri Include="https://example.org/nfc" />
+      <NfcLaunchMimeType Include="application/vnd.example" />
+      <NfcGenerateLaunchConfiguration>true</NfcGenerateLaunchConfiguration>
+
+    Generation adds the Android NDEF_DISCOVERED (and https App Link) intent filters to the entry activity and the iOS
+    applinks: Associated Domains. Otherwise the build only validates: NFC1701 (Android filter missing), NFC1702 (applinks:
+    host missing), NFC1703 (non-https scheme on iOS). iOS results are embedded as NfcLaunchHostConfigurationAttribute.
+  -->
+  <PropertyGroup>
+    <NfcGenerateLaunchConfiguration Condition="'$(NfcGenerateLaunchConfiguration)' == ''">false</NfcGenerateLaunchConfiguration>
+    <NfcValidateLaunchConfiguration Condition="'$(NfcValidateLaunchConfiguration)' == ''">true</NfcValidateLaunchConfiguration>
+    <_NfcLaunchPlatform Condition="'$(_NfcLaunchPlatform)' == '' and '$(TargetFramework)' != ''">$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_NfcLaunchPlatform>
+  </PropertyGroup>
+
+  <UsingTask TaskName="Nementis.Maui.NFC.Build.NfcLaunchConfigurationTask" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)NfcLaunchConfigurationTask.cs" />
+    </Task>
+  </UsingTask>
+
+  <!-- Runs on the stub-generated manifest, which already contains [Activity]/[IntentFilter] declarations. -->
+  <Target Name="NfcProcessAndroidLaunchConfiguration" BeforeTargets="_ManifestMerger"
+          Condition="'$(_NfcLaunchPlatform)' == 'android' and ('$(AndroidApplication)' == 'true' or '$(OutputType)' == 'Exe') and '$(NfcValidateLaunchConfiguration)' == 'true' and ('@(NfcLaunchUri)' != '' or '@(NfcLaunchMimeType)' != '')">
+    <PropertyGroup>
+      <_NfcAndroidManifest Condition="'$(_NfcAndroidManifest)' == ''">$(IntermediateOutputPath)AndroidManifest.xml</_NfcAndroidManifest>
+      <_NfcAndroidOverlay>$(IntermediateOutputPath)nfc/NfcLaunchManifestOverlay.xml</_NfcAndroidOverlay>
+    </PropertyGroup>
+    <NfcLaunchConfigurationTask Platform="android" ProjectDirectory="$(MSBuildProjectDirectory)"
+                                LaunchUris="@(NfcLaunchUri)" MimeTypes="@(NfcLaunchMimeType)"
+                                Generate="$(NfcGenerateLaunchConfiguration)" AndroidManifest="$(_NfcAndroidManifest)"
+                                EntryActivity="$(NfcLaunchEntryActivity)" OverlayPath="$(_NfcAndroidOverlay)"
+                                ManifestOverlaySupported="$([System.String]::Equals('$(AndroidManifestMerger)', 'manifestmerger.jar', StringComparison.OrdinalIgnoreCase))">
+      <Output TaskParameter="Overlay" ItemName="AndroidManifestOverlay" />
+      <Output TaskParameter="Overlay" ItemName="FileWrites" />
+    </NfcLaunchConfigurationTask>
+  </Target>
+
+  <!-- Runs before compilation so the result can be embedded, and before the entitlements are compiled. -->
+  <Target Name="NfcProcessIosLaunchConfiguration" BeforeTargets="GetAssemblyAttributes;_CompileEntitlements"
+          Condition="'$(_NfcLaunchPlatform)' == 'ios' and '$(OutputType)' == 'Exe' and '$(NfcValidateLaunchConfiguration)' == 'true'">
+    <NfcLaunchConfigurationTask Platform="ios" ProjectDirectory="$(MSBuildProjectDirectory)"
+                                LaunchUris="@(NfcLaunchUri)" MimeTypes="@(NfcLaunchMimeType)"
+                                Generate="$(NfcGenerateLaunchConfiguration)" EntitlementsPath="$(CodesignEntitlements)"
+                                CustomEntitlements="@(CustomEntitlements)">
+      <Output TaskParameter="AssociatedDomains" PropertyName="_NfcAssociatedDomains" />
+      <Output TaskParameter="Findings" PropertyName="_NfcLaunchFindings" />
+      <Output TaskParameter="EntitlementValue" PropertyName="_NfcAssociatedDomainsEntitlement" />
+    </NfcLaunchConfigurationTask>
+    <ItemGroup Condition="'$(_NfcAssociatedDomainsEntitlement)' != ''">
+      <CustomEntitlements Remove="com.apple.developer.associated-domains" />
+      <CustomEntitlements Include="com.apple.developer.associated-domains" Type="StringArray" ArraySeparator=";"
+                          Value="$(_NfcAssociatedDomainsEntitlement)" />
+    </ItemGroup>
+    <ItemGroup>
+      <AssemblyAttribute Include="Nementis.Maui.NFC.Configuration.NfcLaunchHostConfigurationAttribute">
+        <_Parameter1>$(_NfcAssociatedDomains)</_Parameter1>
+        <_Parameter2>$(_NfcLaunchFindings)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+</Project>

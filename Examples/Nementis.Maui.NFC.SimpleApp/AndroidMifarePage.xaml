@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.AndroidMifarePage"
+                   Title="Android typed MIFARE">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Optional Android technology support" Style="{StaticResource SectionHeading}" />
+            <Label Text="Classic and Ultralight require the exact native technology on both controller and tag. No NFC-A fallback, default keys, key guessing or retries. Each action owns one retained lease and releases it before another action." />
+            <Label x:Name="BarcodeLabel" Text="Barcode discovery data appears here when supplied; it remains metadata-only." />
+            <Label Text="Classic: authenticated block/value workflow" Style="{StaticResource SectionHeading}" />
+            <Entry x:Name="ClassicBlockEntry" Placeholder="Explicit block index (decimal)" Keyboard="Numeric" />
+            <Picker x:Name="ClassicKeyPicker" Title="Select key A or key B" />
+            <Entry x:Name="ClassicKeyEntry" Placeholder="Your six-byte key in hex (never prefilled or logged)" IsPassword="True" />
+            <Button x:Name="ClassicReadButton" Text="Authenticate and read block" Clicked="OnClassicReadClicked" IsEnabled="False" />
+            <Picker x:Name="ClassicActionPicker" Title="Select explicit mutation" />
+            <Entry x:Name="ClassicDataEntry" Placeholder="Write block: exactly sixteen bytes in hex" />
+            <Entry x:Name="ClassicValueEntry" Placeholder="Increment/decrement: nonnegative decimal amount" Keyboard="Numeric" />
+            <Label Text="Value workflows stage Increment, Decrement or Restore, then explicitly Transfer to the SAME block on the same authenticated connection. This sample refuses manufacturer block 0 and sector trailers. It does not initialize value blocks or verify writes." />
+            <Button x:Name="ClassicMutateButton" Text="Authenticate and mutate disposable block..." Clicked="OnClassicMutateClicked" IsEnabled="False" />
+            <Label Text="Ultralight: native pages" Style="{StaticResource SectionHeading}" />
+            <Entry x:Name="UltralightPageEntry" Placeholder="Explicit starting page (decimal 0..255)" Keyboard="Numeric" />
+            <Button x:Name="UltralightReadButton" Text="Read four native pages" Clicked="OnUltralightReadClicked" IsEnabled="False" />
+            <Entry x:Name="UltralightDataEntry" Placeholder="Write page: exactly four bytes in hex" />
+            <Label Text="The native type is only a hint, NOT capacity or writable-range evidence. Reads preserve native four-page wraparound. For writes, consult your exact tag data sheet; configuration/OTP/lock writes can be irreversible. The sample refuses pages 0..3 but cannot identify every protected/configuration page." />
+            <Button x:Name="UltralightWriteButton" Text="Write known disposable data page..." Clicked="OnUltralightWriteClicked" IsEnabled="False" />
+            <Button x:Name="TypedCancelButton" Text="Cancel typed workflow" Clicked="OnTypedCancelClicked" IsEnabled="False" />
+            <Label x:Name="TypedMetadataLabel" />
+            <Label x:Name="TypedDataLabel" />
+            <Label x:Name="TypedResultLabel" Text="Discover a supported tag and enter explicit inputs. No commands run on discovery." />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

@@ -1,0 +1,136 @@
+name: Publish NuGet release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget-publish
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.repository == 'Nementis/Nementis.Maui.NFC'
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a main release tag matching package metadata
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:RELEASE_TAG -cnotmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-preview\.(0|[1-9]\d*))?$') {
+            throw 'Expected vX.Y.Z or vX.Y.Z-preview.N.'
+          }
+          $version = $env:RELEASE_TAG.Substring(1)
+          [xml] $metadata = Get-Content .\engineering\Package.props -Raw
+          if ($version -cne $metadata.Project.PropertyGroup.Version) {
+            throw 'The tag must match the shared Version in engineering/Package.props.'
+          }
+          git show-ref --verify --quiet refs/remotes/origin/main
+          if ($LASTEXITCODE) { throw 'Create the approved main release branch before pushing a release tag.' }
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          if ($LASTEXITCODE) { throw 'The release tag must point to a commit on main.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - name: Select pinned Xcode and workloads
+        run: |
+          $xcode = '/Applications/Xcode_26.2.app'
+          if (!(Test-Path -LiteralPath $xcode -PathType Container)) {
+            throw 'Publishing requires Xcode 26.2; do not upgrade the pinned SDK or workloads.'
+          }
+          sudo xcode-select --switch (Join-Path $xcode 'Contents\Developer')
+          if ($LASTEXITCODE) { throw 'Cannot select Xcode 26.2.' }
+          $version = & xcodebuild -version
+          if ($LASTEXITCODE -or $version -notcontains 'Xcode 26.2') { throw 'Expected exactly Xcode 26.2.' }
+          dotnet workload install maui-android maui-ios --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) { throw 'Pinned workload installation failed.' }
+      - name: Pack once and validate the release archives without publication
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          .\engineering\Validate-Release.ps1 -Platform Ios -OutputDirectory .\artifacts\release `
+            -PackageVersion $env:PACKAGE_VERSION
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-release
+          path: |
+            artifacts/release/package-validation/packages/*.nupkg
+            artifacts/release/package-validation/packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-release
+          path: artifacts/nuget
+      - name: Verify native push paths without publication
+        run: .\engineering\Test-NuGetPublish.ps1
+      - name: Require the publishing identity and exact release archives
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+          PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_USER)) { throw 'Set the repository Actions variable NUGET_USER.' }
+          foreach ($id in @('Nementis.Maui.NFC.Contracts', 'Nementis.Maui.NFC')) {
+            foreach ($extension in @('nupkg', 'snupkg')) {
+              $path = ".\artifacts\nuget\$id.$env:PACKAGE_VERSION.$extension"
+              if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing release archive: $path." }
+            }
+          }
+          if (@(Get-ChildItem .\artifacts\nuget -File).Count -ne 4) { throw 'Expected exactly four release archives.' }
+      - name: Exchange GitHub OIDC token for a short-lived NuGet key
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish contracts, library and their symbols
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          foreach ($id in @('Nementis.Maui.NFC.Contracts', 'Nementis.Maui.NFC')) {
+            $package = (Resolve-Path -LiteralPath ".\artifacts\nuget\$id.$env:PACKAGE_VERSION.nupkg" -ErrorAction Stop).ProviderPath
+            dotnet nuget push $package `
+              --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate
+            if ($LASTEXITCODE) { throw "NuGet publication failed: $id." }
+          }

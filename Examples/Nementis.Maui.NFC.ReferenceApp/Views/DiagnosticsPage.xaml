@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nementis.Maui.NFC.ReferenceApp.ViewModels"
+             x:Class="Nementis.Maui.NFC.ReferenceApp.Views.DiagnosticsPage"
+             x:DataType="vm:WorkbenchViewModel" Title="NFC reference">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="900">
+            <Label Text="NFC, without hidden assumptions" Style="{StaticResource Heading}" />
+            <Label Text="Inspect implementation and availability without scanning. The Workbench tab exercises portable and platform-specific operations through one library-owned coordinator." />
+            <Label Text="Native support is not device or tag support. Snapshots are not connections. Experimental protocol sets and physical-device evidence remain explicitly limited." />
+            <Label Text="Provider capabilities" Style="{StaticResource Heading}" />
+            <Label Text="{Binding Capabilities}" />
+            <Label Text="Current tag capabilities" Style="{StaticResource Heading}" />
+            <Label Text="{Binding TagCapabilities}" />
+            <Label Text="Safety and privacy" Style="{StaticResource Heading}" />
+            <Label Text="Commands and credentials are never prefilled. Confirm mutations before presentation. Unknown effects must not be automatically retried. Responses and UID are shown only on screen; they are not persisted or sent to diagnostics. Clear output before sharing screenshots." />
+            <Label Text="Shell navigation ends scanning and awaits release. Return to Workbench and start explicitly to discover a fresh lifetime. Android-only raw, Classic, formatting and settings features do not masquerade as portable iOS commands." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

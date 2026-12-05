@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.nementis.nfc.referenceapp",
+      "sha256_cert_fingerprints": [
+        "6C:66:B8:CF:18:75:6B:F7:5B:E0:68:EA:BA:45:DE:EE:5E:AF:EF:41:D4:D7:A5:2F:86:25:80:9B:7D:E3:EC:50"
+      ]
+    }
+  }
+]

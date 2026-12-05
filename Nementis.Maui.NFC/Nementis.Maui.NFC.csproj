@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\engineering\Package.props" />
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0;net10.0-android;net10.0-ios</TargetFrameworks>
+		<UseMauiCore Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != ''">true</UseMauiCore>
+		<UseMauiEssentials Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != ''">true</UseMauiEssentials>
+		<SingleProject>true</SingleProject>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">13.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26</SupportedOSPlatformVersion>
+
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<Title>NFC service for MAUI Android/iOS</Title>
+		<Description>Headless MAUI NFC sessions, NDEF reader/writer operations and platform-specific Android/iOS extensions. Physical-device results are listed in the device validation reference.</Description>
+		<PackageId>Nementis.Maui.NFC</PackageId>
+		<PackageTags>MAUI;NFC;iOS;Android</PackageTags>
+	</PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Platforms\Android\**\*.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'" />
+    <Compile Remove="Platforms\iOS\**\*.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'ios'" />
+    <!-- Build logic imported by consuming applications; the task source is compiled by MSBuild, not here. -->
+    <Compile Remove="build\**" />
+    <None Remove="build\**" />
+    <None Include="build\Nementis.Maui.NFC.targets;build\NfcLaunchConfigurationTask.cs" Pack="true" PackagePath="build\;buildTransitive\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nementis.Maui.NFC.Android.DeviceTests" />
+    <InternalsVisibleTo Include="Nementis.Maui.NFC.UnitTests" />
+    <InternalsVisibleTo Include="Nementis.Maui.NFC.ReferenceApp" />
+    <ProjectReference Include="..\Nementis.Maui.NFC.Contracts\Nementis.Maui.NFC.Contracts.csproj" />
+  </ItemGroup>
+  
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Core" />
+		<PackageReference Include="Microsoft.Maui.Essentials" />
+	</ItemGroup>
+
+</Project>

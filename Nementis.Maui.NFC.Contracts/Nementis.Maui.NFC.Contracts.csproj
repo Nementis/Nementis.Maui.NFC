@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFrameworks">
+  <Import Project="..\engineering\Package.props" />
+  <PropertyGroup>
+    <!-- Platform-only build overrides must not retarget the portable assembly. -->
+    <TargetFrameworks />
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Headless portable contracts of the Nementis MAUI NFC library.</Description>
+    <PackageId>Nementis.Maui.NFC.Contracts</PackageId>
+  </PropertyGroup>
+</Project>

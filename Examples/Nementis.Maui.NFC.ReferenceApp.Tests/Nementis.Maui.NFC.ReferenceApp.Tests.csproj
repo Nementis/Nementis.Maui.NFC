@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFrameworks">
+  <PropertyGroup>
+    <TargetFrameworks />
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\Nementis.Maui.NFC.ReferenceApp\Platforms\Android\AndroidManifest.xml" LogicalName="ReferenceApp.AndroidManifest.xml" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\GlobalUsings.cs" Link="Consumer\GlobalUsings.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\Models\*.cs" Link="Consumer\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\ViewModels\*.cs" Link="Consumer\ViewModels\%(Filename)%(Extension)" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\Services\PortableOperations.cs" Link="Consumer\PortableOperations.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\Services\LaunchFlow.cs" Link="Consumer\LaunchFlow.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\Services\PlatformConfiguration.cs" Link="Consumer\PlatformConfiguration.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.ReferenceApp\Services\IUserInteraction.cs" Link="Consumer\IUserInteraction.cs" />
+    <Compile Include="..\Shared\CompletionObserver.cs" Link="Consumer\CompletionObserver.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\NfcDisplay.cs" Link="Consumer\NfcDisplay.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\ProtocolDisplay.cs" Link="Consumer\ProtocolDisplay.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.SimpleApp\SampleWorkflow.cs" Link="Consumer\SampleWorkflow.cs" />
+    <Compile Include="..\..\Nementis.Maui.NFC\Platforms\Android\ReaderMode\AndroidNfcScanOptions.cs" Link="Contracts\AndroidNfcScanOptions.cs" />
+    <Compile Include="..\..\Nementis.Maui.NFC\Platforms\Android\Dispatch\AndroidNfcDispatchOptions.cs" Link="Contracts\AndroidNfcDispatchOptions.cs" />
+    <ProjectReference Include="..\..\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

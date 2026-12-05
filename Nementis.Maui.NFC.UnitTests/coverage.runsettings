@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coverage of the production code, which the test assembly partly compiles from Platforms/*. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[Nementis.Maui.NFC*]*</Include>
+          <IncludeTestAssembly>true</IncludeTestAssembly>
+          <ExcludeByFile>**/Nementis.Maui.NFC.UnitTests/**/*.cs,**/engineering/PackageConsumer/*.cs</ExcludeByFile>
+          <DeterministicReport>true</DeterministicReport>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

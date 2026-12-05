@@ -1,0 +1,44 @@
+name: Code format
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-format-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: dotnet format --verify-no-changes
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select CI SDK and workload pins
+        run: Copy-Item -LiteralPath .\engineering\global.ci.json -Destination .\global.json -Force
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install public workloads
+        run: |
+          dotnet workload install maui-android maui-ios --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) { throw 'Workload installation failed.' }
+      - name: Restore
+        run: |
+          dotnet restore Nementis.Maui.NFC.Full.sln
+          if ($LASTEXITCODE) { throw 'Restore failed.' }
+      - name: Verify formatting
+        # VSTHRD003 is an existing analyzer warning without a code fix; it is not a formatting rule.
+        run: |
+          dotnet format Nementis.Maui.NFC.Full.sln --verify-no-changes --no-restore --exclude-diagnostics VSTHRD003
+          if ($LASTEXITCODE) { throw 'Run dotnet format locally and commit the result.' }

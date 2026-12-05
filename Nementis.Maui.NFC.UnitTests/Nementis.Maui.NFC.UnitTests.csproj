@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="TargetFrameworks">
+
+  <PropertyGroup>
+    <TargetFrameworks />
+    <TargetFramework>net10.0</TargetFramework>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ProductionPlatforms>$(MSBuildThisFileDirectory)..\Nementis.Maui.NFC\Platforms\</ProductionPlatforms>
+  </PropertyGroup>
+
+  <!--
+    Platforms/* files that call native Android/iOS APIs and cannot compile on net10.0.
+    Every other .cs under Platforms is compiled into this project automatically; code outside
+    Platforms comes through the net10.0 ProjectReference. ProductionReferenceTests fails if a
+    file is neither compiled nor listed here.
+  -->
+  <ItemGroup>
+    <NativeOnlyProduction Include="Android\NfcAndroidLifecycle.cs" />
+    <NativeOnlyProduction Include="Android\Connections\AndroidMifareTechnology.cs" />
+    <NativeOnlyProduction Include="Android\Connections\AndroidNfcConnection.cs" />
+    <NativeOnlyProduction Include="Android\Connections\AndroidNfcTag.cs" />
+    <NativeOnlyProduction Include="Android\Connections\AndroidRawTechnology.cs" />
+    <NativeOnlyProduction Include="Android\Contracts\IAndroidNfcTag.cs" />
+    <NativeOnlyProduction Include="Android\Dispatch\AndroidForegroundDispatchAdapter.cs" />
+    <NativeOnlyProduction Include="Android\Dispatch\AndroidLaunchContinuationPlatform.cs" />
+    <NativeOnlyProduction Include="Android\Dispatch\AndroidLaunchManifestProbe.cs" />
+    <NativeOnlyProduction Include="Android\Dispatch\AndroidNfcIntentDelivery.cs" />
+    <NativeOnlyProduction Include="Android\Management\AndroidNfcAdapterApi.cs" />
+    <NativeOnlyProduction Include="Android\Management\AndroidTagIgnoreApi.cs" />
+    <NativeOnlyProduction Include="Android\Ndef\AndroidNdefFormatableTechnology.cs" />
+    <NativeOnlyProduction Include="Android\Ndef\AndroidNdefTechnology.cs" />
+    <NativeOnlyProduction Include="Android\ReaderMode\AndroidReaderApi.cs" />
+    <NativeOnlyProduction Include="Android\ReaderMode\AndroidReaderCallback.cs" />
+    <NativeOnlyProduction Include="Android\ReaderMode\AndroidReaderModeAdapter.cs" />
+    <NativeOnlyProduction Include="iOS\CoreNfcNdefConversion.cs" />
+    <NativeOnlyProduction Include="iOS\CoreNfcReaderApi.cs" />
+    <NativeOnlyProduction Include="iOS\NativeIosUserActivitySource.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PortableProduction Include="$(ProductionPlatforms)**\*.cs" Exclude="@(NativeOnlyProduction->'$(ProductionPlatforms)%(Identity)')">
+      <Relative>%(RecursiveDir)%(Filename)%(Extension)</Relative>
+    </PortableProduction>
+    <Compile Include="@(PortableProduction)" Link="Production\%(Relative)" />
+  </ItemGroup>
+
+  <Target Name="DescribeProductionReference" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>Nfc.PortableProduction</_Parameter1>
+        <_Parameter2>@(PortableProduction->'%(Relative)', '|')</_Parameter2>
+      </AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>Nfc.NativeOnlyProduction</_Parameter1>
+        <_Parameter2>@(NativeOnlyProduction, '|')</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="..\engineering\PackageConsumer\PackageInspection.cs" Link="Release\PackageInspection.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nementis.Maui.NFC.Contracts\Nementis.Maui.NFC.Contracts.csproj" />
+    <ProjectReference Include="..\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj" />
+  </ItemGroup>
+
+</Project>

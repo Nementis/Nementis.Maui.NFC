@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Nementis.Maui.NFC.ReferenceApp.ViewModels"
+             xmlns:models="clr-namespace:Nementis.Maui.NFC.ReferenceApp.Models"
+             x:Class="Nementis.Maui.NFC.ReferenceApp.Views.WorkbenchPage"
+             x:DataType="vm:WorkbenchViewModel" Title="Command workbench">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="ArgumentTemplate" x:DataType="models:OperationInput">
+            <VerticalStackLayout Spacing="2" Padding="0,6">
+                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                <Label Text="{Binding Hint}" FontSize="12" />
+                <Entry Text="{Binding Value}" IsPassword="{Binding IsSecret}" Placeholder="Enter explicit value"
+                       AutomationId="{Binding Name}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+    </ContentPage.Resources>
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10" MaximumWidthRequest="900">
+            <Label Text="1. Prepare discovery" Style="{StaticResource Heading}" />
+            <Picker Title="Discovery intent" ItemsSource="{Binding Configuration.Modes}" SelectedItem="{Binding Configuration.Mode}" />
+            <Entry Text="{Binding Configuration.Protocols}" Placeholder="Any-of protocols, comma-separated: Ndef,Iso7816,Iso15693,FeliCa,Mifare" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding Configuration.NotifyIncompatible}" />
+                <Label Text="Notify incompatible non-NDEF tags" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Configuration.Inputs}"
+                                 BindableLayout.ItemTemplate="{StaticResource ArgumentTemplate}" />
+            <Label Text="Prompt texts (portable; blank supplies no text; Android hosts render them)" FontAttributes="Bold" />
+            <Entry Text="{Binding Configuration.PromptScanning}" Placeholder="Scanning: instruction before detection" AutomationId="PromptScanning" />
+            <Entry Text="{Binding Configuration.PromptConnected}" Placeholder="Connected: status once a tag is connected" AutomationId="PromptConnected" />
+            <Entry Text="{Binding Configuration.PromptMultipleTags}" Placeholder="Multiple tags: instruction to remove extras" AutomationId="PromptMultipleTags" />
+            <Label Text="Edits affect only the next explicit start or reconfiguration, never a connected lease." />
+            <Label Text="2. Select an operation" Style="{StaticResource Heading}" />
+            <Picker Title="Workflow" ItemsSource="{Binding Operations}" ItemDisplayBinding="{Binding Title, x:DataType=models:OperationDefinition}"
+                    SelectedItem="{Binding SelectedOperation}" AutomationId="OperationPicker" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Inputs}"
+                                 BindableLayout.ItemTemplate="{StaticResource ArgumentTemplate}" />
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding RunOnDiscovery}" />
+                <Label Text="Run once on discovery (required on iOS)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding UseCompletionEvents}" />
+                <Label Text="Consume completion events instead of task results (same submission)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="Prepare and confirm BEFORE the iOS sheet appears. Adapter-only operations run without scanning. Android manual mode keeps a discovered tag available for explicit commands; each workflow releases its leases." />
+            <Button Text="Start scan / prepared operation" Command="{Binding StartCommand}" AutomationId="StartScan" />
+            <Button Text="Run selected operation on current tag / idle adapter" Command="{Binding RunCommand}" />
+            <Button Text="Apply scan reconfiguration" Command="{Binding ReconfigureCommand}" />
+            <Button Text="Deliver buffered Android entry (dispatch only)" Command="{Binding DeliverPendingCommand}" />
+            <Button Text="Cancel operation" Command="{Binding CancelOperationCommand}" />
+            <Button Text="Stop and await release" Command="{Binding StopCommand}" BackgroundColor="#9B3E35" />
+            <ActivityIndicator IsRunning="{Binding IsOperating}" IsVisible="{Binding IsOperating}" />
+            <Label Text="Actual session" Style="{StaticResource Heading}" />
+            <Label Text="{Binding SessionDetails}" />
+            <Label Text="Immutable discovery snapshot" Style="{StaticResource Heading}" />
+            <Label Text="{Binding TagDetails}" />
+            <Label Text="Current tag capability / availability" Style="{StaticResource Heading}" />
+            <Label Text="{Binding TagCapabilities}" />
+            <Label Text="Committed outcomes and responses" Style="{StaticResource Heading}" />
+            <Button Text="Clear on-screen history" Command="{Binding ClearCommand}" />
+            <Label Text="{Binding Output}" FontFamily="monospace" AutomationId="OperationOutput" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

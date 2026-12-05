@@ -1,0 +1,6 @@
+{
+  "sonarlint.connectedMode.project": {
+    "connectionId": "nementis",
+    "projectKey": "Nementis_Nementis.Maui.NFC"
+  }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj" />
+    <Compile Include="..\Nementis.Maui.NFC.UnitTests\Consumers\NdefWorkflow.cs" Link="Consumers\NdefWorkflow.cs" />
+    <Compile Include="..\Nementis.Maui.NFC.UnitTests\Consumers\PortableProtocolWorkflow.cs" Link="Consumers\PortableProtocolWorkflow.cs" />
+  </ItemGroup>
+</Project>

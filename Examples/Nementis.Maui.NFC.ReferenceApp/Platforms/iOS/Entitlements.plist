@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.developer.nfc.readersession.formats</key>
+  <array><string>TAG</string></array>
+  <!--
+    Background tag reading launches the app from an NDEF https URL record of an associated domain.
+    mauitest.nementis.eu is the Nementis test domain; it serves apple-app-site-association for
+    H284LP5UHA.org.nementis.nfc.referenceapp and paths /nfc/*. To use your own domain, replace it,
+    enable Associated Domains for your App ID and host the file for your Team ID and bundle ID.
+    mode=developer bypasses Apple's CDN cache on devices with Developer Mode enabled.
+  -->
+  <key>com.apple.developer.associated-domains</key>
+  <array><string>applinks:mauitest.nementis.eu?mode=developer</string></array>
+</dict>
+</plist>

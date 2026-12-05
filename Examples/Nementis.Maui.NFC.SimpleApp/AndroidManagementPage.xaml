@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.AndroidManagementPage"
+                   Title="Android NFC management">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Public adapter management" Style="{StaticResource SectionHeading}" />
+            <Label Text="These actions need no tag. Settings are user navigation, not programmatic radio enablement. HCE, payments and secure-element services are not configured." />
+            <Button x:Name="AdapterInfoButton" Text="Query adapter / versioned metadata" Clicked="OnInfoClicked" />
+            <Button x:Name="SettingsButton" Text="Open NFC settings" Clicked="OnSettingsClicked" />
+            <Button x:Name="IntentSettingsButton" Text="Open tag-intent preferences (API 36)" Clicked="OnIntentSettingsClicked" />
+            <Label x:Name="AdapterStateLabel" Text="State changes appear here while this page is visible." />
+            <Label x:Name="AdapterInfoLabel" />
+            <Label Text="Explicit destructive operations (disposable tags only)" Style="{StaticResource SectionHeading}" />
+            <Label Text="Nothing runs on discovery. Locking is irreversible. Formatting replaces existing contents and may partially succeed on failure. Each attempted mutation ends the old handle; remove and rediscover the tag before another operation. There is no automatic fallback, retry or unlock." />
+            <Editor x:Name="InitialTextEditor" Text="Initial message" Placeholder="Initial NDEF Text message for formatting" AutoSize="TextChanges" />
+            <Button x:Name="LockButton" Text="Make NDEF permanently read-only..." Clicked="OnLockClicked" IsEnabled="False" />
+            <Button x:Name="FormatButton" Text="Format NDEF with initial message..." Clicked="OnFormatClicked" IsEnabled="False" />
+            <Button x:Name="FormatReadOnlyButton" Text="Format initial message AND permanently lock..." Clicked="OnFormatReadOnlyClicked" IsEnabled="False" />
+            <Label Text="Native ignore / removal" Style="{StaticResource SectionHeading}" />
+            <Label Text="Ignore is native debounce, not universal presence detection. Random/changing UIDs and other tags can defeat it. Only Android's current request is tracked; a callback is not guaranteed. The request cannot be undone by cancellation after submission." />
+            <Entry x:Name="DebounceEntry" Text="500" Placeholder="Removal debounce in milliseconds" Keyboard="Numeric" />
+            <Button x:Name="IgnoreButton" Text="Ignore this tag until removal..." Clicked="OnIgnoreClicked" IsEnabled="False" />
+            <Label x:Name="RemovalLabel" />
+            <Button x:Name="ManagementCancelButton" Text="Cancel tag operation" Clicked="OnCancelClicked" IsEnabled="False" />
+            <Label x:Name="ManagementResultLabel" Text="Discover a compatible tag. Unsupported destructive actions remain disabled." />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

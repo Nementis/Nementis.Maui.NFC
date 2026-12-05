@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Nementis.Maui.NFC.SimpleApp</AssemblyName>
+    <RootNamespace>Nementis.Maui.NFC.SimpleApp</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <IsPackable>false</IsPackable>
+    <DefineConstants Condition="'$(NfcPackageVersion)' != ''">$(DefineConstants);NFC_PACKAGE_REFERENCE</DefineConstants>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+    <!-- An async void method or lambda breaks the build; run handler work through SampleEvents.Run. -->
+    <WarningsAsErrors>$(WarningsAsErrors);VSTHRD100;VSTHRD101</WarningsAsErrors>
+    <ApplicationTitle>NFC Simple App</ApplicationTitle>
+    <ApplicationId>org.nementis.nfc.simpleapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <CodesignEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\CompletionObserver.cs" Link="CompletionObserver.cs" />
+    <Compile Include="..\Shared\SampleEvents.cs" Link="SampleEvents.cs" />
+    <Compile Remove="AndroidRawDisplay.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'" />
+    <Compile Remove="AndroidManagementDisplay.cs" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#512BD4" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
+    <ProjectReference Include="..\..\Nementis.Maui.NFC\Nementis.Maui.NFC.csproj" Condition="'$(NfcPackageVersion)' == ''" />
+    <PackageReference Include="Nementis.Maui.NFC" VersionOverride="$(NfcPackageVersion)" Condition="'$(NfcPackageVersion)' != ''" />
+  </ItemGroup>
+</Project>

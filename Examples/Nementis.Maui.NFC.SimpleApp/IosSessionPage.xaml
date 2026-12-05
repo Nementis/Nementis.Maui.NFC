@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NfcScanPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                   xmlns:local="clr-namespace:Nementis.Maui.NFC.SimpleApp"
+                   x:Class="Nementis.Maui.NFC.SimpleApp.IosSessionPage"
+                   Title="iOS Core NFC sessions">
+    <local:NfcScanPage.Workflow>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Prepare, then Start scanning" Style="{StaticResource SectionHeading}" />
+            <Label Text="Choose an operation BEFORE starting. The system sheet covers app controls. The operation runs on discovery and the sheet closes only after completion. For multiple tags, remove extras. Cancel on the native sheet ends the entire session; it never restarts automatically." />
+            <Picker x:Name="OperationPicker" Title="Operation" SelectedIndex="0">
+                <Picker.Items>
+                    <x:String>Read live NDEF</x:String>
+                    <x:String>Query native NDEF status</x:String>
+                    <x:String>Write text and verify</x:String>
+                    <x:String>Send one ISO 7816 APDU</x:String>
+                    <x:String>Make NDEF permanently read-only</x:String>
+                </Picker.Items>
+            </Picker>
+            <Label Text="Write input (disposable tags only)" />
+            <Editor x:Name="WriteText" Placeholder="Replacement text; no message is prefilled" AutoSize="TextChanges" />
+            <Label Text="APDU input (host-configured AIDs only)" />
+            <Entry x:Name="ApduHeader" Placeholder="CLA INS P1 P2 in hex" />
+            <Entry x:Name="ApduData" Placeholder="Optional data in hex" />
+            <Entry x:Name="ApduLength" Placeholder="Optional decimal Le (1-65536)" Keyboard="Numeric" />
+            <Label Text="AIDs and FeliCa system codes are host-owned Info.plist configuration. The sample has no production AID, credential or command defaults. Cancellation/deadlines invalidate the native session. Android-only features are not emulated." FontSize="14" />
+            <Label x:Name="ResultLabel" Text="No operation requested." />
+            <Label x:Name="DetailsLabel" />
+        </VerticalStackLayout>
+    </local:NfcScanPage.Workflow>
+</local:NfcScanPage>

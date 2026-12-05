@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:Nementis.Maui.NFC.ReferenceApp.Services"
+             x:Class="Nementis.Maui.NFC.ReferenceApp.Views.LaunchPage"
+             x:DataType="svc:LaunchProbe" Title="Launch probe">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="900">
+            <Label Text="Launch entry probe" Style="{StaticResource Heading}" />
+            <Label Text="{Binding Status}" AutomationId="LaunchStatus" />
+            <HorizontalStackLayout Spacing="8">
+                <Switch IsToggled="{Binding OptIn}" AutomationId="LaunchOptIn" />
+                <Label Text="Opt in to launch entry (applies on next app start)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="Selection differs from this process: fully close and relaunch the app before testing." TextColor="OrangeRed"
+                   IsVisible="{Binding RestartRequired}" />
+            <HorizontalStackLayout Spacing="8">
+                <Switch IsToggled="{Binding AutoReceive}" Toggled="OnAutoReceiveToggled" AutomationId="LaunchAutoReceive" />
+                <Label Text="Receive entries automatically (at startup and on EntryAvailable)" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="Capture log" Style="{StaticResource Heading}" />
+            <Label Text="{Binding Log}" FontFamily="Courier" FontSize="12" AutomationId="LaunchLog" />
+            <Button Text="Clear log" Clicked="OnClear" />
+            <Label Text="Continue with the tag" Style="{StaticResource Heading}" />
+            <Label Text="Continue uses the last RECEIVED or TAKEN entry. With automatic receiving off, take the pending entry first. Keep the tag in the field (A9/I9) or remove it first (A10/I10)." />
+            <Button Text="Take pending entry" Clicked="OnTake" AutomationId="LaunchTake" />
+            <Button Text="Continue with tag" Clicked="OnContinue" AutomationId="LaunchContinue" />
+            <Button Text="Cancel continuation" Clicked="OnCancelContinue" />
+            <Label Text="iOS test steps" Style="{StaticResource Heading}" />
+            <Label Text="1. Cold: swipe the app away, tap an associated-domain NDEF tag, then open this tab: expect CAPTURED Cold and the 'First page constructed' line after it." />
+            <Label Text="2. Warm: leave the app in the background, tap the tag: expect CAPTURED Warm." />
+            <Label Text="3. Duplicate: a repeated delivery of the same activity logs DUPLICATE, never a second entry." />
+            <Label Text="4. Opt-out: switch off, relaunch, tap the tag: expect no CAPTURED line." />
+            <Label Text="5. Deep link: open a normal https link of the associated domain (Notes or Messages): expect IGNORED (not a background tag reading) or nothing, and the host keeps handling it." />
+            <Label Text="6. The probe never starts a Core NFC session: no scan sheet appears from a launch." />
+            <Label Text="Android: the same opt-in applies. To use the workbench drain instead, switch automatic receiving off, then Workbench, Start, 'Deliver buffered Android entry'." />
+            <Label Text="Write a launch tag: Workbench, select 'NDEF / Write launch tag', enter https://mauitest.nementis.eu/nfc/test and optionally the Android package." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
